@@ -7,13 +7,17 @@ import '@fontsource/dm-sans/latin-400.css';
 import '@fontsource/dm-sans/latin-500.css';
 import '@fontsource/dm-sans/latin-700.css';
 import { HeroArt, ProductArt } from './Art.jsx';
+import { AccountPanel, ResourceStatus } from './AccountPanel.jsx';
+import { ConfirmationPage, OrderTotals } from './ConfirmationPage.jsx';
+import { PaymentForm } from './PaymentForm.jsx';
+import { money, postShop, receiptUrl, useShopResource } from './shop-api.js';
 import './styles.css';
 
-const money = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: cents % 100 ? 2 : 0, minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 const categories = ['All piñatas', 'Animals', 'Florals', 'Food & fun', 'Stars'];
 const icons = {
   arrow: <><path d="M4 12h15m-6-6 6 6-6 6"/></>,
   bag: <><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,
+  person: <><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></>,
   heart: <path d="M20.2 5.6c-2.6-2.6-6.1-1.5-8.2 1.1C9.9 4.1 6.4 3 3.8 5.6c-2.5 2.5-2 6.2.5 8.7L12 21l7.7-6.7c2.5-2.5 3-6.2.5-8.7Z"/>,
   plus: <path d="M12 5v14M5 12h14"/>, minus: <path d="M5 12h14"/>, close: <path d="m6 6 12 12M18 6 6 18"/>,
   check: <path d="m4 12 5 5L20 6"/>, menu: <path d="M3 6h18M3 12h18M3 18h18"/>,
@@ -77,7 +81,9 @@ function App() {
   const [saved, setSaved] = useStored('pinaya.saved.v1', [], v => Array.isArray(v) && v.every(x => typeof x === 'string'));
   const [toast, setToast] = useState('');
   const timer = useRef(null);
-  const [receipt, setReceipt] = useState(null);
+  const profile = useShopResource('/api/account');
+  const [fromCheckout, setFromCheckout] = useState(false);
+  const [paidNumber, setPaidNumber] = useState(null);
   const [ordering, setOrdering] = useState(false);
   const [orderError, setOrderError] = useState('');
   useEffect(() => {
@@ -92,6 +98,9 @@ function App() {
     return () => controller.abort();
   }, [attempt]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (paidNumber) window.location.assign(receiptUrl(paidNumber));
+  }, [paidNumber]);
   const lines = products.filter(p => bag[p.id]);
   const count = lines.reduce((n, p) => n + bag[p.id], 0);
   const subtotal = lines.reduce((n, p) => n + p.price * bag[p.id], 0);
@@ -118,15 +127,22 @@ function App() {
   function toggleSaved(p) {
     setSaved(prev => prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id]);
   }
-  function openPanel(name) { setMobileNav(false); setOrderError(''); setPanel(name); }
-  async function checkout() {
+  function openPanel(name) {
+    if (name === 'account' || name === 'checkout') profile.reload();
+    setFromCheckout(name === 'account' && panel === 'checkout');
+    setMobileNav(false); setOrderError(''); setPanel(name);
+  }
+  function closePanel() {
+    if (ordering) return;
+    if (panel === 'account' && fromCheckout) openPanel('checkout');
+    else setPanel(null);
+  }
+  async function checkout(paymentMethod) {
     if (ordering) return;
     setOrdering(true); setOrderError('');
     try {
-      const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: lines.map(p => ({ id: p.id, quantity: bag[p.id] })) }) });
-      if (!response.ok) throw new Error((await response.json()).error || 'Your order could not be placed.');
-      const confirmation = await response.json();
-      setReceipt(confirmation); setBag({}); setPanel('receipt');
+      const confirmation = await postShop('/api/orders', { items: lines.map(p => ({ id: p.id, quantity: bag[p.id] })), paymentMethod });
+      setBag({}); setPanel(null); setPaidNumber(confirmation.number);
     } catch (error) { setOrderError(`${error.message} Your bag is unchanged. Please try again.`); }
     finally { setOrdering(false); }
   }
@@ -135,13 +151,16 @@ function App() {
     <button className={mode === 'best' ? 'current' : ''} onClick={() => browse('best')}>Best sellers</button>
     <button onClick={() => openPanel('story')}>Our story</button>
   </>;
+  const account = profile.data?.account;
   return <>
     <a className="skip" href="#shop">Skip to shop</a>
     <div className="announcement"><Icon name="spark" size={13} filled/> Free shipping on orders $60+ <Icon name="spark" size={13} filled/></div>
     <header className="site-header wrap">
       <a href="#top" aria-label="Paynata home" onClick={() => { setMode('all'); setCategory(categories[0]); setMobileNav(false); window.scrollTo({ top: 0 }); }}><Brand/></a>
       <nav className="desktop-nav" aria-label="Main navigation">{nav}</nav>
-      <div className="header-actions"><button className={`saved-button round ${mode === 'saved' ? 'selected' : ''}`} aria-label={`View saved piñatas (${saved.length})`} onClick={() => browse('saved')}><Icon name="heart"/>{saved.length > 0 && <i/>}</button>
+      <div className="header-actions">
+        <button className="account-button" aria-label="My account" onClick={() => openPanel('account')}><Icon name="person" size={17}/><span>{account ? 'My account' : 'Account'}</span></button>
+        <button className={`saved-button round ${mode === 'saved' ? 'selected' : ''}`} aria-label={`View saved piñatas (${saved.length})`} onClick={() => browse('saved')}><Icon name="heart"/>{saved.length > 0 && <i/>}</button>
         <button className="bag-button" onClick={() => openPanel('bag')}><Icon name="bag" size={18}/> Bag <span>{count}</span></button>
         <button className="menu-button round" aria-expanded={mobileNav} aria-label="Toggle navigation" onClick={() => setMobileNav(!mobileNav)}><Icon name={mobileNav ? 'close' : 'menu'}/></button>
       </div>
@@ -177,21 +196,29 @@ function App() {
     </main>
     <footer className="wrap"><Brand/><span>Handmade for happy hangs.</span><button className="text-link" onClick={() => openPanel('story')}>Our story</button></footer>
     <div role="status" className={`toast ${toast ? 'show' : ''}`}>{toast && <><Icon name="check" size={16}/>{toast}</>}</div>
-    {panel && <ShopDialog key={panel} drawer={panel === 'bag' || panel === 'checkout'} onClose={() => { if (!ordering) setPanel(null); }} title={details?.name || ({ story: 'Our little party studio', bag: 'Your bag', checkout: 'Mock checkout', receipt: 'Party on!' })[panel]}>
+    {panel && <ShopDialog key={panel} drawer={panel === 'bag' || panel === 'checkout'} onClose={closePanel} title={details?.name || ({ story: 'Our little party studio', bag: 'Your bag', checkout: 'Checkout', account: 'My account' })[panel]}>
+      {panel === 'account' && <AccountPanel profile={profile} fromCheckout={fromCheckout} onReturn={() => openPanel('checkout')} onAuthenticated={updated => {
+        profile.replace(updated);
+        if (fromCheckout) { setFromCheckout(false); setPanel('checkout'); }
+      }}/>}
       {details && <><div className="detail-art" style={{ backgroundColor: details.color }}><ProductArt id={details.id}/></div><div className="detail-line"><span className="eyebrow">{details.category} · {details.size}</span><strong>{money(details.price)}</strong></div><p>{details.description}</p><p className="muted">Arrives unfilled, ready for your favorite treats.</p>
         <button className="primary block" onClick={() => { add(details); openPanel('bag'); }}>Add to bag <Icon name="bag" size={18}/></button></>}
       {panel === 'story' && <><div className="story-art"><ProductArt id="fiesta"/></div><div className="eyebrow">MADE FOR HAPPY HANGS</div><p>Paynata is a little party studio with a big soft spot for paper, color, and celebrations that feel like you.</p><p>Our collection starts with a simple shape, then comes to life one layer of tissue fringe at a time. Fill yours with treats, or keep it hanging long after the party.</p><button className="primary" onClick={() => browse()}>Explore the shop <Icon name="arrow"/></button></>}
       {(panel === 'bag' || panel === 'checkout') && (catalogState !== 'ready' ? <p role="status">{catalogState === 'error' ? 'Your bag cannot load until the shop reconnects.' : 'Loading your bag…'}</p> : count === 0 ? <div className="empty"><Icon name="bag" size={38}/><h3>Room for a little fun</h3><p>Your bag is empty.</p><button className="primary" onClick={() => browse()}>Shop piñatas <Icon name="arrow"/></button></div> : <>
-        {panel === 'checkout' && <p className="notice">This is a mock checkout. No payment or shipping details are needed, and nothing will be charged or shipped.</p>}
+        {panel === 'checkout' && <div className="checkout-member">{!profile.data ? <ResourceStatus resource={profile} label="Checking your account…"/> : account ?
+          <><span className="eyebrow">PARTY CLUB MEMBER</span><strong>{account.name}</strong><small>This receipt will be saved to your account.</small></> :
+          <><span className="eyebrow">GUEST CHECKOUT</span><span><button className="text-link" onClick={() => openPanel('account')}>Sign in or create an account</button> to keep your receipts, or continue below.</span></>}</div>}
         <div className="bag-lines">{lines.map(p => <div className="bag-line" key={p.id}><div className="mini-art" style={{ backgroundColor: p.color }}><ProductArt id={p.id}/></div><div className="line-content"><h3>{p.name}</h3>{panel === 'bag' ? <div className="quantity"><button aria-label={`Decrease ${p.name} quantity`} onClick={() => changeQuantity(p.id, -1)}><Icon name="minus" size={13}/></button><span>{bag[p.id]}</span><button aria-label={`Increase ${p.name} quantity`} disabled={bag[p.id] >= 20} onClick={() => changeQuantity(p.id, 1)}><Icon name="plus" size={13}/></button></div> : <small>Qty: {bag[p.id]}</small>}</div><b>{money(p.price * bag[p.id])}</b></div>)}</div>
-        <div className="totals"><div><span>Subtotal</span>{money(subtotal)}</div><div><span>Shipping</span>{shipping ? money(shipping) : 'Free'}</div><div className="total"><strong>Total</strong><strong>{money(subtotal + shipping)}</strong></div></div>
-        {orderError && <p role="alert" className="error">{orderError}</p>}
-        <button className="primary block" disabled={ordering} onClick={panel === 'bag' ? () => openPanel('checkout') : checkout}>{panel === 'bag' ? 'Checkout' : ordering ? 'Placing order…' : 'Place demo order'}<Icon name="arrow"/></button>
+        <OrderTotals subtotal={subtotal} shipping={shipping} total={subtotal + shipping}/>
+        {panel === 'bag' ? <button className="primary block" onClick={() => openPanel('checkout')}>Checkout<Icon name="arrow"/></button> :
+          profile.data && <PaymentForm name={account?.name} total={subtotal + shipping} busy={ordering} onPay={checkout} error={orderError}/>}
         {panel === 'checkout' && <button className="text-link back" disabled={ordering} onClick={() => openPanel('bag')}>Back to bag</button>}
       </>)}
-      {panel === 'receipt' && receipt && <><div className="success-icon"><Icon name="check" size={32}/></div><h3>Your demo order is in.</h3><p>Order <b>{receipt.number}</b> · Total <b>{money(receipt.total)}</b></p><p>No payment was taken and no items will be shipped.</p><button className="primary" onClick={() => browse()}>Back to the shop <Icon name="arrow"/></button></>}
     </ShopDialog>}
   </>;
 }
 
-createRoot(document.getElementById('root')).render(<App/>);
+const receiptRoute = /^\/payment-confirmation\/([^/]+)\/?$/.exec(window.location.pathname);
+createRoot(document.getElementById('root')).render(receiptRoute
+  ? <ConfirmationPage number={receiptRoute[1]} brand={<Brand/>}/>
+  : <App/>);

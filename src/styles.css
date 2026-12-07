@@ -35,6 +35,8 @@ h1,h2,h3,.brand { font-family: var(--display); }
 .desktop-nav .current { color: var(--purple); }
 .desktop-nav .current::before { content: ''; display: inline-block; width: 6px; height: 6px; background: #aa81cd; border-radius: 50%; margin: 0 7px 2px 0; }
 .header-actions { display: flex; align-items: center; gap: 10px; }
+.account-button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--plum); }
+.account-button:hover { text-decoration: underline; }
 .round { border-radius: 50%; display: inline-grid; place-items: center; padding: 0; width: 37px; height: 37px; }
 .saved-button { position: relative; border: 1px solid #e4dcd7; }
 .saved-button:hover, .saved-button.selected { background: #f2e5fb; }
@@ -136,6 +138,47 @@ dialog h3, .empty h3 { font-size: 23px; font-weight: 500; margin-bottom: 7px; }
 .success-icon { color: #31765f; display: grid; place-items: center; background: #d4eee1; width: 64px; height: 64px; border-radius: 50%; margin-bottom: 17px; }
 .toast { position: fixed; z-index: 5; bottom: 20px; left: 50%; transform: translate(-50%,10px); pointer-events: none; opacity: 0; background: #513363; color: white; border-radius: 22px; padding: 10px 17px; align-items: center; gap: 8px; display: flex; font-size: 13px; width: max-content; max-width: 95vw; transition: .16s; }
 .toast.show { opacity: 1; transform: translate(-50%,0); }
+.shop-form { display: grid; gap: 13px; }
+.shop-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; min-width: 0; }
+.shop-form input { width: 100%; min-height: 43px; border: 1px solid #d6cbd7; border-radius: 11px; background: #fff; padding: 9px 12px; font: 400 16px 'DM Sans', sans-serif; color: var(--ink); }
+.shop-form input:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+.shop-form input[aria-invalid=true] { border-color: #a73f61; }
+.shop-form small, .checkout-member small, .receipt-body small { font-size: 12px; color: #69586e; }
+.shop-form p, .shop-form h3, .checkout-member p { margin: 0; }
+.shop-form .center { text-align: center; }
+.form-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.member-card, .checkout-member { border-radius: 16px; padding: 16px 18px; background: #f0e6f9; overflow-wrap: anywhere; }
+.member-card { margin-bottom: 20px; }
+.member-card .eyebrow, .receipt-meta dt { font-size: 10px; letter-spacing: .11em; font-weight: 700; }
+.member-card h3 { margin: 6px 0 3px; font-size: 26px; }
+.member-card p { margin: 0; }
+.account-orders { list-style: none; padding: 0; margin: 0 0 18px; }
+.account-orders li { border-bottom: 1px solid #e1d7de; }
+.account-orders a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 13px; color: var(--plum); }
+.account-orders a:hover strong { text-decoration: underline; }
+.account-orders small, .demo-card-tip small { display: block; margin-top: 4px; }
+.checkout-member { display: grid; gap: 5px; font-size: 13px; }
+.checkout-member .text-link { padding: 0; font-weight: 700; }
+.demo-card-tip { display: flex; gap: 12px; align-items: center; padding: 12px; background: #fff1ca; color: #64462e; border-radius: 12px; font-size: 13px; }
+.demo-card-tip small { color: inherit; }
+.demo-card-tip button { flex: none; font-weight: 700; }
+.receipt-page { width: min(94%, 585px); margin: 8px auto 44px; }
+.receipt-card { border: 1px solid #e1d6de; border-radius: 24px; overflow: hidden; background: #fffefa; box-shadow: 0 8px 34px #6139430b; }
+.receipt-card > h1, .receipt-card > p, .receipt-card > a { margin: 20px; }
+.receipt-card h1 { font-size: clamp(34px, 5vw, 46px); letter-spacing: -.035em; line-height: 1.05; }
+.receipt-banner { display: grid; justify-items: center; padding: 24px; text-align: center; background: #e8dbf6; border-bottom: 2px dashed #c8addb; }
+.receipt-banner .success-icon { width: 48px; height: 48px; background: #fbf7e8; margin-bottom: 12px; }
+.receipt-banner h1 { margin: 9px 0 6px; }
+.receipt-card p { font-size: 14px; }
+.receipt-body { padding: 22px clamp(17px, 4vw, 34px) 28px; }
+.receipt-meta { margin: 0 0 20px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.receipt-meta dt { color: #785c80; text-transform: uppercase; }
+.receipt-meta dd { margin: 4px 0 0; font-size: 14px; font-weight: 700; }
+.receipt-body h2 { font-size: 25px; }
+.receipt-body h3 { font-weight: 500; }
+.receipt-body .mini-art { background: #f0e6f5; }
+.payment-label { font-weight: 700; margin-bottom: 6px; }
+.receipt-body .primary { margin-top: 18px; }
 @media (max-width: 900px) {
   .wrap { width: 92%; }
   .hero { min-height: 325px; }
@@ -144,6 +187,8 @@ dialog h3, .empty h3 { font-size: 23px; font-weight: 500; margin-bottom: 7px; }
   .product-grid { gap: 23px 13px; }
   .shop { padding-top: 32px; }
   .art-note { right: 5%; }
+  .account-button span { display: none; }
+  .account-button { border-radius: 50%; width: 34px; justify-content: center; padding: 0; border: 1px solid #e4dcd7; }
 }
 @media (max-width: 680px) {
   .site-header { height: 65px; }
@@ -195,6 +240,14 @@ dialog h3, .empty h3 { font-size: 23px; font-weight: 500; margin-bottom: 7px; }
   .product-info { align-items: flex-end; }
   .product h3 { font-size: 17px; }
   footer > span:not(.brand) { max-width: 110px; }
+}
+@media (max-width: 350px) {
+  .header-actions { gap: 2px; }
+  .site-header { gap: 4px; }
+  .site-header .brand { font-size: 29px; }
+  .site-header .brand svg { width: 23px; }
+  .bag-button { padding-inline: 7px; }
+  .demo-card-tip { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
