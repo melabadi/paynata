@@ -21,7 +21,7 @@ export function mockApi(req, res, next) {
     if (res.writableEnded) return;
     try {
       const totals = quoteOrder(JSON.parse(body)?.items);
-      send(201, { number: `PIN-${randomUUID().slice(0, 8).toUpperCase()}`, ...totals });
+      send(201, { number: `PAY-${randomUUID().slice(0, 8).toUpperCase()}`, ...totals });
     } catch (error) {
       send(400, { error: error instanceof SyntaxError ? 'Invalid order format.' : error.message });
     }

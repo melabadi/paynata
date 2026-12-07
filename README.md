@@ -1,4 +1,4 @@
-# Pinaya
+# Paynata
 
 A colorful piñata shop built with React, Vite, and plain CSS. The shop includes original paper-fringe illustrations, category filters, best sellers, favorites, a shopping bag, and a simulated checkout. Fonts and illustrations are served locally.
 

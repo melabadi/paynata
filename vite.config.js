@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'pinaya-mock-shop',
+      name: 'paynata-mock-shop',
       configureServer(server) { server.middlewares.use(mockApi); },
       configurePreviewServer(server) { server.middlewares.use(mockApi); }
     }
