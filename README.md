@@ -25,6 +25,12 @@ Both Vite development and preview servers mount `server/mock-api.js`. `GET /api/
 
 Accounts and receipts survive restarts in `paynata-demo/shop.sqlite` under the user's local app data directory (`LOCALAPPDATA`, `XDG_DATA_HOME`, or `~/.local/share`), outside the served site. Bags and favorites remain in browser storage. Use the local dev or preview server for the full demo; static hosting of `dist` alone does not include the API.
 
+## CI and branch protection
+
+`.github/workflows/ci.yml` runs `npm ci`, `npm test`, and `npm run build` on every pull request and push to `main`.
+
+`main` is protected by the **Protect main** repository ruleset, defined in `.github/rulesets/protect-main.json`. Direct pushes, force pushes, and branch deletion are blocked; changes land through a pull request with resolved conversations and a passing, up-to-date `test-and-build` check. To re-apply after editing the file, update the ruleset with `gh api -X PUT repos/melabadi/paynata/rulesets/<id> --input .github/rulesets/protect-main.json` (find the id with `gh api repos/melabadi/paynata/rulesets`).
+
 ## Copilot and GitHub
 
 The repository includes GitHub Copilot customizations for working on the shop:
