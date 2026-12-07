@@ -42,4 +42,16 @@ The repository includes GitHub Copilot customizations for working on the shop:
 
 To add a product with Copilot cloud agent, open a **New piñata request** issue, assign it to Copilot, and choose the `pinata-designer` agent. In Copilot CLI or the Copilot app, select an agent with `/agent` or mention it by name, for example "use checkout-guardian to review this branch".
 
+### Spec Kit
+
+The repository includes [Spec Kit](https://github.com/github/spec-kit) 0.16.4 with the Copilot skills integration, shared templates, and Python scripts under `.specify/`. Using Spec Kit requires Python 3.11 or later; normal shop development does not. To install the matching CLI with [uv](https://docs.astral.sh/uv/), if it is not already installed:
+
+```sh
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git@v0.16.4
+```
+
+In Copilot chat, start with `/speckit-constitution` to establish project principles from `.github/copilot-instructions.md`, then use `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, and `/speckit-converge` for a feature. Review each result before continuing. These are Copilot skills, not terminal commands. The constitution is initially a template; no existing shop behavior has been retroactively specified. Spec Kit's optional Git extension is not installed, so manage branches using the normal project workflow.
+
+The generated Python scripts have a local JSON encoding fix for Windows. After upgrading Spec Kit, check that this fix is preserved; run `python -m unittest discover -s .specify/tests` to verify it.
+
 GitHub workflows run `npm test` and `npm run build` on pushes to `main` and pull requests (`.github/workflows/ci.yml`), and prepare Node.js and dependencies for Copilot cloud agent (`.github/workflows/copilot-setup-steps.yml`). Issue forms for bugs and new piñatas are in `.github/ISSUE_TEMPLATE`. `.github/github-app.yml` adds install, run, test, and build scripts to the GitHub Copilot app after you review and accept it.

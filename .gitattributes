@@ -1,0 +1,3 @@
+# Preserve Spec Kit's manifest-tracked file hashes across platforms.
+.specify/** text eol=lf
+.github/skills/speckit-*/** text eol=lf
