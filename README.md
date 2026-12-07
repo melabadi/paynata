@@ -1,6 +1,6 @@
 # Paynata
 
-A colorful piñata shop built with React, Vite, and plain CSS. The shop includes original paper-fringe illustrations, category filters, best sellers, favorites, a shopping bag, and a simulated checkout. Fonts and illustrations are served locally.
+A colorful piñata shop built with React, Vite, and plain CSS. The shop includes twelve piñatas with individual product pages and original paper-fringe illustrations, category filters, best sellers, favorites, a shopping bag, and a simulated checkout. Fonts and illustrations are served locally.
 
 Use Node.js 22.13 or later (the mock server uses built-in SQLite). From the project directory:
 
@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. To run the built version, use `npm run build` followed by `npm run preview`. Run the tests with `npm test`.
+Open the local URL printed by Vite. Select any piñata to visit its shareable `/products/<id>` page; those product URLs support direct visits and refreshes. To run the built version, use `npm run build` followed by `npm run preview`. Run the tests with `npm test`.
 
 ## Try a purchase
 

@@ -10,6 +10,7 @@ import { HeroArt, ProductArt } from './Art.jsx';
 import { AccountPanel, ResourceStatus } from './AccountPanel.jsx';
 import { ConfirmationPage, OrderTotals } from './ConfirmationPage.jsx';
 import { PaymentForm } from './PaymentForm.jsx';
+import { ProductPage } from './ProductPage.jsx';
 import { money, postShop, receiptUrl, useShopResource } from './shop-api.js';
 import './styles.css';
 
@@ -73,9 +74,12 @@ function App() {
   const [products, setProducts] = useState([]);
   const [catalogState, setCatalogState] = useState('loading');
   const [attempt, setAttempt] = useState(0);
-  const [category, setCategory] = useState(categories[0]);
-  const [mode, setMode] = useState('all');
-  const [panel, setPanel] = useState(null);
+  const [category, setCategory] = useState(() => {
+    const requested = new URLSearchParams(location.search).get('category');
+    return categories.includes(requested) ? requested : categories[0];
+  });
+  const [mode, setMode] = useState(() => new URLSearchParams(location.search).get('view') === 'saved' ? 'saved' : 'all');
+  const [panel, setPanel] = useState(() => ['account', 'bag'].includes(new URLSearchParams(location.search).get('panel')) ? new URLSearchParams(location.search).get('panel') : null);
   const [mobileNav, setMobileNav] = useState(false);
   const [bag, setBag] = useStored('pinaya.bag.v1', {}, v => v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(q => Number.isInteger(q) && q >= 1 && q <= 20));
   const [saved, setSaved] = useStored('pinaya.saved.v1', [], v => Array.isArray(v) && v.every(x => typeof x === 'string'));
@@ -108,7 +112,17 @@ function App() {
   const details = products.find(p => p.id === panel);
   const visible = products.filter(p => (mode !== 'best' || p.best) && (mode !== 'saved' || saved.includes(p.id)) && (category === categories[0] || p.category === category));
   const notify = message => { clearTimeout(timer.current); setToast(message); timer.current = setTimeout(() => setToast(''), 2600); };
+  function syncPanelUrl(name) {
+    const url = new URL(window.location.href);
+    if (name === 'account' || name === 'bag') url.searchParams.set('panel', name);
+    else url.searchParams.delete('panel');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  }
   function browse(nextMode = 'all') {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.hash = 'shop';
+    window.history.replaceState(null, '', `${url.pathname}${url.hash}`);
     setMode(nextMode); setCategory(categories[0]); setPanel(null); setMobileNav(false);
     document.getElementById('shop').scrollIntoView({ block: 'start' });
   }
@@ -129,6 +143,7 @@ function App() {
   }
   function openPanel(name) {
     if (name === 'account' || name === 'checkout') profile.reload();
+    syncPanelUrl(name);
     setFromCheckout(name === 'account' && panel === 'checkout');
     setMobileNav(false); setOrderError(''); setPanel(name);
   }
@@ -152,6 +167,17 @@ function App() {
     <button onClick={() => openPanel('story')}>Our story</button>
   </>;
   const account = profile.data?.account;
+  const productMatch = /^\/products\/([^/]+)\/?$/.exec(window.location.pathname);
+  const pageProduct = productMatch && products.find(p => p.id === productMatch[1]);
+  if (productMatch) return catalogState !== 'ready'
+    ? <main className="wrap"><p role={catalogState === 'error' ? 'alert' : 'status'}>{catalogState === 'error' ? 'The piñata catalog could not be loaded.' : 'Unpacking the party…'}</p></main>
+    : pageProduct ? <ProductPage product={pageProduct} products={products} brand={<Brand/>}
+      quantityInBag={count} saved={saved} onSave={toggleSaved} onAdd={(product, quantity) => {
+        if ((bag[product.id] || 0) + quantity > 20) return false;
+        setBag(prev => ({ ...prev, [product.id]: (prev[product.id] || 0) + quantity }));
+        return true;
+      }}/>
+      : <main className="wrap not-found"><h1>That piñata has flown away.</h1><a className="primary" href="/#shop">Browse all piñatas</a></main>;
   return <>
     <a className="skip" href="#shop">Skip to shop</a>
     <div className="announcement"><Icon name="spark" size={13} filled/> Free shipping on orders $60+ <Icon name="spark" size={13} filled/></div>
@@ -186,11 +212,11 @@ function App() {
           !visible.length ? <div className="empty"><Icon name={mode === 'saved' ? 'heart' : 'spark'} size={32}/><h3>{mode === 'saved' && !saved.length ? 'Save a little joy' : 'No piñatas here just yet'}</h3><p>{mode === 'saved' && !saved.length ? 'Tap a heart on a piñata to keep it here.' : 'Try another category to find your party favorite.'}</p><button className="secondary" onClick={() => browse()}>Browse all piñatas</button></div> :
           <div className="product-grid">{visible.map(p => <article className="product" key={p.id}>
             <div className="product-frame" style={{ backgroundColor: p.color }}>
-              <button className="art-button" aria-label={`View ${p.name} details`} onClick={() => openPanel(p.id)}><ProductArt id={p.id}/></button>
+              <a className="art-button" aria-label={`View ${p.name} details`} href={`/products/${p.id}`}><ProductArt id={p.id}/></a>
               {p.badge && <span className={`badge ${p.badge === 'New' ? 'new' : ''}`}><Icon name="spark" size={11} filled/>{p.badge}</span>}
               <button className="favorite round" aria-label={`${saved.includes(p.id) ? 'Unsave' : 'Save'} ${p.name}`} aria-pressed={saved.includes(p.id)} onClick={() => toggleSaved(p)}><Icon name="heart" size={17} filled={saved.includes(p.id)}/></button>
             </div>
-            <div className="product-info"><div><span className="product-category">{p.category}</span><h3><button onClick={() => openPanel(p.id)}>{p.name}</button></h3><span className="price">{money(p.price)}</span></div><button className="quick-add round" aria-label={`Add ${p.name} to bag`} onClick={() => add(p)}><Icon name="plus" size={19}/></button></div>
+            <div className="product-info"><div><span className="product-category">{p.category}</span><h3><a href={`/products/${p.id}`}>{p.name}</a></h3><span className="price">{money(p.price)}</span></div><button className="quick-add round" aria-label={`Add ${p.name} to bag`} onClick={() => add(p)}><Icon name="plus" size={19}/></button></div>
           </article>)}</div>}
       </section>
     </main>
@@ -199,7 +225,7 @@ function App() {
     {panel && <ShopDialog key={panel} drawer={panel === 'bag' || panel === 'checkout'} onClose={closePanel} title={details?.name || ({ story: 'Our little party studio', bag: 'Your bag', checkout: 'Checkout', account: 'My account' })[panel]}>
       {panel === 'account' && <AccountPanel profile={profile} fromCheckout={fromCheckout} onReturn={() => openPanel('checkout')} onAuthenticated={updated => {
         profile.replace(updated);
-        if (fromCheckout) { setFromCheckout(false); setPanel('checkout'); }
+        if (fromCheckout) { setFromCheckout(false); syncPanelUrl('checkout'); setPanel('checkout'); }
       }}/>}
       {details && <><div className="detail-art" style={{ backgroundColor: details.color }}><ProductArt id={details.id}/></div><div className="detail-line"><span className="eyebrow">{details.category} · {details.size}</span><strong>{money(details.price)}</strong></div><p>{details.description}</p><p className="muted">Arrives unfilled, ready for your favorite treats.</p>
         <button className="primary block" onClick={() => { add(details); openPanel('bag'); }}>Add to bag <Icon name="bag" size={18}/></button></>}

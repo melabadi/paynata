@@ -27,6 +27,21 @@ async function shop(t) {
 
 const order = { items: [{ id: 'star', quantity: 1 }], paymentMethod: 'demo-visa' };
 
+test('catalog serves twelve distinct, individually addressable piñatas', async t => {
+  const request = await shop(t);
+  const response = await request('products');
+  assert.equal(response.status, 200);
+  assert.equal(response.data.length, 12);
+  assert.equal(new Set(response.data.map(product => product.id)).size, 12);
+  for (const product of response.data) {
+    assert.match(product.id, /^[a-z]+$/);
+    assert.ok(product.name && product.description && product.size);
+  }
+  const quote = await request('orders', { body: { items: [{ id: 'rocket', quantity: 2 }], paymentMethod: 'demo-visa' } });
+  assert.equal(quote.data.subtotal, 7200);
+  assert.equal(quote.data.shipping, 0);
+});
+
 test('guest payment needs a demo method and its receipt belongs to the guest browser', async t => {
   const request = await shop(t);
   assert.equal((await request('orders', { body: { items: order.items } })).status, 400);

@@ -30,13 +30,21 @@ export function ProductArt({ id, className = '', hanging = false }) {
   const fill = suffix => `url(#${key(suffix)})`;
   const donkey = id === 'fiesta' || id === 'luna';
   const colors = id === 'luna' ? twilight : fiesta;
-  const shape = id === 'daisy' ? petals : id === 'berry' ? strawberry : star;
-  const palette = id === 'daisy' ? ['#fffdf0', '#fff7df', '#fff9e9'] : id === 'berry' ? ['#ff686b', '#f65163', '#f7616b'] : ['#ffcf4e', '#ffde64', '#ffcd4c'];
+  const shape = id === 'daisy' ? petals : id === 'berry' ? strawberry : id === 'moon' ? 'M208 65A100 100 0 1 0 208 225 77 77 0 0 1 208 65Z' : id === 'cupcake' ? 'M90 148h140l-20 99h-100Z' : id === 'mushroom' ? 'M78 132C80 77 119 52 159 52s79 25 81 80Z' : id === 'cactus' ? 'M109 73q0-24 19-24t19 24v54h31V96q0-18 17-18t17 18v75q0 26-24 26h-86q-24 0-24-26v-67q0-18 17-18t17 18v25h-3Z' : id === 'rocket' ? 'M160 35c39 34 61 74 61 126v31h-122v-31c0-52 22-92 61-126Z' : id === 'flutter' ? 'M159 130C127 62 60 59 51 98c-8 32 25 48 59 49-41 11-56 44-31 63 26 19 57-1 75-36 18 35 49 55 75 36 25-19 10-52-31-63 34-1 67-17 59-49-9-39-76-36-108 32Z' : star;
+  const palettes = {
+    daisy: ['#fffdf0', '#fff7df', '#fff9e9'], berry: ['#ff686b', '#f65163', '#f7616b'],
+    flutter: ['#f69acb', '#e981c1', '#ffb2d8'], moon: ['#ffd675', '#ffe69a', '#f9c95f'],
+    cupcake: ['#c987a8', '#e992bd', '#f5aacb'], mushroom: ['#e8616b', '#f4777d', '#da515f'],
+    cactus: ['#55bb91', '#69caa0', '#429f7c'], rocket: ['#9f82d4', '#b69ae5', '#8063bc']
+  };
+  const palette = palettes[id] || ['#ffcf4e', '#ffde64', '#ffcd4c'];
   return <svg className={`product-art ${className}`} viewBox="0 0 320 285" aria-hidden="true">
     <defs>
       <Fringe id={key('paper')} colors={donkey || id === 'rainbow' ? colors : palette} step={donkey ? 16 : 11} />
       {id === 'daisy' && <Fringe id={key('center')} colors={['#ffce45', '#ffdb58']} step={8} />}
-      {id === 'berry' && <Fringe id={key('leaves')} colors={['#40b296', '#66c59e', '#339d85']} step={7} angle={-18} />}
+      {(id === 'berry' || id === 'cactus') && <Fringe id={key('leaves')} colors={id === 'cactus' ? ['#4caa80', '#78cc94', '#3b9475'] : ['#40b296', '#66c59e', '#339d85']} step={7} angle={-18} />}
+      {id === 'mushroom' && <Fringe id={key('stem')} colors={['#ffefcc', '#ffdfb4', '#fff2d6']} step={9} angle={-2} />}
+      {id === 'cupcake' && <Fringe id={key('frosting')} colors={['#fff2e9', '#fff8ef', '#ffe2df']} step={10} angle={-7} />}
       <linearGradient id={key('shade')} x1="0" x2="1" y1=".2" y2=".65">
         <stop stopColor="white" stopOpacity=".16" /><stop offset=".45" stopColor="white" stopOpacity="0"/><stop offset="1" stopColor="#773158" stopOpacity=".2"/>
       </linearGradient>
@@ -77,6 +85,34 @@ export function ProductArt({ id, className = '', hanging = false }) {
       {id === 'berry' && <>{[[97,117],[130,110],[165,119],[201,106],[221,125],[111,148],[147,145],[186,150],[210,160],[125,178],[162,174],[184,190],[147,204],[162,220]].map(([x,y]) => <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="3" ry="6" fill="#ffe8a1" transform={`rotate(16 ${x} ${y})`}/>)}
         <path d="M157 79q-9 -26 0 -43l9 4q-8 17 -1 31 26 -19 57 -6l-37 14 32 17q-29 2 -49 -8l-15 23 -4 -25q-29 18 -62 13l35 -24 -26 -9q30 -9 61 13Z" fill={fill('leaves')}/></>}
       {id === 'star' && <><ellipse cx="140" cy="145" rx="4" ry="6" fill="#63424a"/><ellipse cx="176" cy="145" rx="4" ry="6" fill="#63424a"/><path d="M149 159q9 11 18 -1" fill="none" stroke="#63424a" strokeWidth="3" strokeLinecap="round"/></>}
+      {id === 'flutter' && <><path d={shape} fill={fill('paper')}/><path d={shape} fill={fill('shade')}/>
+        {[[94,112],[128,96],[224,112],[191,96],[101,177],[218,177]].map(([x,y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill="#fff3d4" opacity=".9"/> )}
+        <path d="M158 124q-2-29-13-40m15 40q8-30 20-40" fill="none" stroke="#694264" strokeWidth="3" strokeLinecap="round"/>
+        <path d="M143 154q17-13 34 0l-5 53-25 0Z" fill={fill('paper')}/>
+        <path d="M151 209q-10 21-24 19m38-19q10 21 24 19" fill="none" stroke="#8065a2" strokeWidth="2" strokeLinecap="round"/></>}
+      {id === 'moon' && <><ellipse cx="155" cy="134" rx="4" ry="6" fill="#6a5366"/><ellipse cx="185" cy="134" rx="4" ry="6" fill="#6a5366"/><path d="M158 149q11 11 23-1" fill="none" stroke="#6a5366" strokeWidth="3" strokeLinecap="round"/><path d="m87 77 3 8 8 1-7 5 1 8-7-4-7 4 2-8-7-5 8-1Zm151 110 2 6 6 1-5 3 1 7-5-3-6 3 1-7-5-3 6-1Z" fill="#fff4cc"/></>}
+      {id === 'cupcake' && <><path d={shape} fill={fill('paper')}/><path d="M91 141q-9-17 8-21 1-26 27-25 13-27 38-15 22-26 40 1 26-1 28 26 21 7 9 23l-11 13H99Z" fill={fill('frosting')}/>
+        <path d="M108 184h105m-99 22h88m-81 21h74" stroke="#ffb5ad" strokeWidth="5" strokeLinecap="round"/>
+        {[[125,121],[153,110],[186,127],[206,105],[142,145],[181,144]].map(([x,y],i)=><path key={`${x}-${y}`} d={`M${x} ${y}l6 -8`} stroke={['#69bca4','#9d77c6','#f5bd43'][i%3]} strokeWidth="4" strokeLinecap="round"/> )}
+        <circle cx="160" cy="93" r="13" fill="#f17477"/><path d="M160 81q-3-10 5-12" fill="none" stroke="#59946e" strokeWidth="3" strokeLinecap="round"/></>}
+      {id === 'mushroom' && <><path d={shape} fill={fill('paper')}/><path d="M97 130q62 12 124 0l-8 22H105Z" fill="#fff1df"/>
+        <path d="M130 151h60l11 91h-82Z" fill={fill('stem')}/>
+        {[[112,104],[147,79],[183,90],[214,111],[158,112]].map(([x,y])=><circle key={`${x}-${y}`} cx={x} cy={y} r="7" fill="#fff5db"/> )}
+        <ellipse cx="144" cy="171" rx="3.5" ry="5" fill="#68445b"/><ellipse cx="174" cy="171" rx="3.5" ry="5" fill="#68445b"/><path d="M151 184q8 8 16 0" fill="none" stroke="#68445b" strokeWidth="3" strokeLinecap="round"/>
+        <path d="M111 153h97" stroke="#efd5ad" strokeWidth="3" strokeDasharray="5 5"/></>}
+      {id === 'cactus' && <><path d="M72 194h177l-13 53H85Z" fill="#db9876"/><path d="M82 204h155l-2 12H84Z" fill="#f3c497"/>
+        <path d="M85 220q18-10 34 0t34 0 34 0 34 0" fill="none" stroke="#bd745e" strokeWidth="3"/>
+        <path d="M161 67v115m-23-74h-15m15 0V82m45 42h17m-17 0V99" fill="none" stroke="#d4f1c8" strokeWidth="5" strokeLinecap="round"/>
+        {[[126,84],[139,103],[183,105],[174,144],[148,159],[196,158],[127,150]].map(([x,y])=><path key={`${x}-${y}`} d={`m${x} ${y-4} 2 4-2 4-2-4Z`} fill="#358462"/> )}
+        {[104,147,207].map((x,i)=><path key={x} d={`M${x} ${i===1?227:235}q5-7 10 0q-5 7-10 0Zm5-7v14`} fill="#fff0bd" stroke="#bd745e" strokeWidth="1.3"/> )}
+      </>}
+      {id === 'rocket' && <><path d={shape} fill={fill('paper')}/><path d={shape} fill={fill('shade')}/>
+        <path d="M160 41v165" stroke="#fff1bf" strokeWidth="3" strokeDasharray="8 8"/>
+        <circle cx="159" cy="128" r="25" fill="#e1f3f1" stroke="#684f8c" strokeWidth="5"/>
+        <circle cx="159" cy="128" r="13" fill="#79c5c6"/><circle cx="154" cy="123" r="5" fill="#fff"/>
+        <path d="m99 189-26 42 46-13m102-29 26 42-46-13" fill="#f39488" stroke="#754b91" strokeWidth="4" strokeLinejoin="round"/>
+        <path d="m127 226 13 19-8-1 7 16-27-23 11 2Z" fill="#ffd45c"/><path d="m181 226-13 19 8-1-7 16 27-23-11 2Z" fill="#ffb34e"/>
+        <path d="m152 74 5-9 5 9 9 2-7 6 2 9-9-5-8 5 2-9-7-6Z" fill="#fff2bd"/></>}
     </g>}
   </svg>;
 }
