@@ -11,6 +11,7 @@ import { AccountPanel, ResourceStatus } from './AccountPanel.jsx';
 import { ConfirmationPage, OrderTotals } from './ConfirmationPage.jsx';
 import { PaymentForm } from './PaymentForm.jsx';
 import { ProductPage } from './ProductPage.jsx';
+import { panelUrl } from './panel-url.js';
 import { money, postShop, receiptUrl, useShopResource } from './shop-api.js';
 import './styles.css';
 
@@ -113,10 +114,7 @@ function App() {
   const visible = products.filter(p => (mode !== 'best' || p.best) && (mode !== 'saved' || saved.includes(p.id)) && (category === categories[0] || p.category === category));
   const notify = message => { clearTimeout(timer.current); setToast(message); timer.current = setTimeout(() => setToast(''), 2600); };
   function syncPanelUrl(name) {
-    const url = new URL(window.location.href);
-    if (name === 'account' || name === 'bag') url.searchParams.set('panel', name);
-    else url.searchParams.delete('panel');
-    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    window.history.replaceState(null, '', panelUrl(window.location.href, name));
   }
   function browse(nextMode = 'all') {
     const url = new URL(window.location.href);
@@ -150,7 +148,7 @@ function App() {
   function closePanel() {
     if (ordering) return;
     if (panel === 'account' && fromCheckout) openPanel('checkout');
-    else setPanel(null);
+    else { syncPanelUrl(null); setPanel(null); }
   }
   async function checkout(paymentMethod) {
     if (ordering) return;
