@@ -1,0 +1,61 @@
+name: New piñata request
+description: Propose a new piñata for the Paynata shop. Assign the issue to Copilot with the pinata-designer agent to build it.
+title: "New piñata: "
+labels: ["new-pinata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the piñata you'd like to add. Artwork must be original, so please don't request trademarked characters, mascots, or logos.
+  - type: input
+    id: name
+    attributes:
+      label: Product name
+      placeholder: Sparkle Hoof
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Animals
+        - Florals
+        - Food & fun
+        - Stars
+    validations:
+      required: true
+  - type: input
+    id: price
+    attributes:
+      label: Price (USD)
+      description: Most piñatas are priced between $30 and $38.
+      placeholder: "37"
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Size
+      placeholder: 18 in tall
+  - type: textarea
+    id: description
+    attributes:
+      label: Shop description
+      description: One or two cheerful sentences for the product page.
+    validations:
+      required: true
+  - type: textarea
+    id: artwork
+    attributes:
+      label: Artwork notes
+      description: Shape, colors, face, and trims. Link original reference sketches if you have them.
+    validations:
+      required: true
+  - type: checkboxes
+    id: merchandising
+    attributes:
+      label: Merchandising
+      options:
+        - label: Show a "New" badge
+        - label: Include in Best sellers

@@ -1,0 +1,15 @@
+instructions: |
+  Paynata is a demo shop. Never enter real payment details; use the test card from README.md.
+  Use the repository skills in .github/skills and agents in .github/agents when they match the task.
+
+scripts:
+  - name: Install dependencies
+    command: npm ci
+    triggers:
+      - session.create
+  - name: Run shop
+    command: npm run dev
+  - name: Test
+    command: npm test
+  - name: Build
+    command: npm run build

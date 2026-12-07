@@ -1,0 +1,67 @@
+name: Bug report
+description: Report something broken in the Paynata storefront, accounts, checkout, or receipts.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Paynata payments are simulated. Never include real card numbers, passwords, or personal data in this report.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Browsing and filters
+        - Product pages
+        - Bag and favorites
+        - Account
+        - Checkout and payment
+        - Receipt
+        - Accessibility
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page URL
+      placeholder: http://127.0.0.1:5173/products/flutter
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and viewport
+      placeholder: Chromium 1280×800, or iPhone-sized 390×844
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include console errors and screenshots when available.
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Blocker (a purchase cannot complete or data leaks)
+        - Major (a core flow is broken or inaccessible)
+        - Minor (cosmetic or has an easy workaround)

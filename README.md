@@ -24,3 +24,22 @@ Both Vite development and preview servers mount `server/mock-api.js`. `GET /api/
 `POST /api/orders` accepts an `items` array of `{ id, quantity }` lines and `paymentMethod: "demo-visa"`. Card fields stay in the checkout form; only the demo method identifier is sent. The server prices orders in USD cents ($5 shipping below $60, otherwise free). `GET /api/orders/<number>` returns a receipt only to its account or originating guest session. No real payment provider or fulfillment service is connected.
 
 Accounts and receipts survive restarts in `paynata-demo/shop.sqlite` under the user's local app data directory (`LOCALAPPDATA`, `XDG_DATA_HOME`, or `~/.local/share`), outside the served site. Bags and favorites remain in browser storage. Use the local dev or preview server for the full demo; static hosting of `dist` alone does not include the API.
+
+## Copilot and GitHub
+
+The repository includes GitHub Copilot customizations for working on the shop:
+
+| Path | Purpose |
+|---|---|
+| `.github/copilot-instructions.md` | Repository-wide commands, layout, and checkout invariants. |
+| `.github/skills/add-pinata-product` | Adds a product with catalog data, original SVG artwork, tests, and route checks. |
+| `.github/skills/bubbly-ui-styling` | Design tokens, shapes, motion, and accessibility rules for UI changes. |
+| `.github/skills/mock-shop-api` | Conventions for changing routes, persistence, sessions, and receipts in `server/`. |
+| `.github/skills/storefront-browser-qa` | Playwright MCP smoke test of browsing, accounts, checkout, and receipts. |
+| `.github/agents/pinata-designer.agent.md` | Builds a new piñata from an idea or a **New piñata request** issue. |
+| `.github/agents/storefront-qa.agent.md` | Tests the running shop in a browser and reports or files bugs without changing code. |
+| `.github/agents/checkout-guardian.agent.md` | Read-only review of payment, account, and receipt privacy invariants. |
+
+To add a product with Copilot cloud agent, open a **New piñata request** issue, assign it to Copilot, and choose the `pinata-designer` agent. In Copilot CLI or the Copilot app, select an agent with `/agent` or mention it by name, for example "use checkout-guardian to review this branch".
+
+GitHub workflows run `npm test` and `npm run build` on pushes to `main` and pull requests (`.github/workflows/ci.yml`), and prepare Node.js and dependencies for Copilot cloud agent (`.github/workflows/copilot-setup-steps.yml`). Issue forms for bugs and new piñatas are in `.github/ISSUE_TEMPLATE`. `.github/github-app.yml` adds install, run, test, and build scripts to the GitHub Copilot app after you review and accept it.
