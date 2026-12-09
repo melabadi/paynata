@@ -36,6 +36,7 @@ export function createMockApi(store) {
     }
     try {
       if (get && path === '/api/products') return send(200, products);
+      if (get && path === '/api/maxime-counter') return send(200, store.maximeCounter());
       const session = token('paynata_session'), guest = token('paynata_guest');
       const account = store.session(session);
       if (get && path === '/api/account') return send(200, store.profile(account));

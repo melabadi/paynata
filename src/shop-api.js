@@ -18,9 +18,16 @@ export function postShop(path, body) {
   return shopRequest(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 }
 
-export function useShopResource(path) {
+export function useShopResource(path, refreshInterval = 0) {
   const [state, setState] = useState({ loading: true });
   const [version, setVersion] = useState(0);
+  useEffect(() => {
+    if (!refreshInterval) return;
+    const refresh = () => setVersion(v => v + 1);
+    const timer = setInterval(refresh, refreshInterval);
+    window.addEventListener('focus', refresh);
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, [refreshInterval]);
   useEffect(() => {
     const controller = new AbortController();
     shopRequest(path, { signal: controller.signal })

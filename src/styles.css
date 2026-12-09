@@ -101,6 +101,13 @@ footer { border-top: 1px solid #e6ddd7; display: flex; align-items: center; gap:
 footer .brand { font-size: 28px; } footer .brand svg { width: 24px; height: 28px; }
 footer > span:not(.brand) { color: #716575; font-size: 12px; }
 footer button { margin-left: auto; }
+.maxime-counter { margin-block: 24px; padding: 28px 20px; border-radius: 26px; background: #e4d7fa; text-align: center; }
+.maxime-counter h2 { font-size: clamp(28px, 3vw, 40px); color: var(--plum); }
+.maxime-counter p { margin-top: 12px; line-height: 1.5; }
+.maxime-total { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-block: 18px; color: var(--plum); }
+.maxime-total strong { font: 600 clamp(48px, 7vw, 72px)/1 var(--display); overflow-wrap: anywhere; max-width: 100%; }
+.maxime-counter .text-link { min-height: 36px; }
+.maxime-counter .maxime-note { font-size: 12px; }
 .text-link { text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
 .dialog-open { overflow: hidden; }
 dialog { color: var(--ink); border: none; background: var(--paper); padding: 27px; box-shadow: 0 18px 80px #28133139; }

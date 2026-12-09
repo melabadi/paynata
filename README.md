@@ -25,6 +25,8 @@ Both Vite development and preview servers mount `server/mock-api.js`. `GET /api/
 
 Accounts and receipts survive restarts in `paynata-demo/shop.sqlite` under the user's local app data directory (`LOCALAPPDATA`, `XDG_DATA_HOME`, or `~/.local/share`), outside the served site. Bags and favorites remain in browser storage. Use the local dev or preview server for the full demo; static hosting of `dist` alone does not include the API.
 
+The bottom of every page displays a collective "Une piñata pour Maxime" counter. `GET /api/maxime-counter` publicly returns only `{ "total": 0 }` (with the current total), without customer or receipt data. Each piñata in a newly saved demo order adds one symbolic piñata for Maxime; nothing is actually shipped. A SQLite trigger updates the persistent counter atomically with receipt insertion. It starts at zero when first enabled, excludes existing receipts, and survives server restarts. Pages refresh it every 15 seconds and when the window regains focus; reloading a receipt does not increment it. The total is shared by visitors using the same server database, not across separate installations.
+
 ## Copilot and GitHub
 
 The repository includes GitHub Copilot customizations for working on the shop:
