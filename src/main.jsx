@@ -11,6 +11,7 @@ import { AccountPanel, ResourceStatus } from './AccountPanel.jsx';
 import { ConfirmationPage, OrderTotals } from './ConfirmationPage.jsx';
 import { PaymentForm } from './PaymentForm.jsx';
 import { ProductPage } from './ProductPage.jsx';
+import { MaximeCounter } from './MaximeCounter.jsx';
 import { money, postShop, receiptUrl, useShopResource } from './shop-api.js';
 import './styles.css';
 
@@ -245,6 +246,6 @@ function App() {
 }
 
 const receiptRoute = /^\/payment-confirmation\/([^/]+)\/?$/.exec(window.location.pathname);
-createRoot(document.getElementById('root')).render(receiptRoute
+createRoot(document.getElementById('root')).render(<>{receiptRoute
   ? <ConfirmationPage number={receiptRoute[1]} brand={<Brand/>}/>
-  : <App/>);
+  : <App/>}<MaximeCounter/></>);

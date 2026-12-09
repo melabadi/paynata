@@ -32,10 +32,21 @@ export function openShopStore(filename) {
       number TEXT PRIMARY KEY, owner TEXT NOT NULL, details TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS receipts_by_owner ON receipts(owner);
+    CREATE TABLE IF NOT EXISTS maxime_counter (
+      id INTEGER PRIMARY KEY CHECK (id = 1), total INTEGER NOT NULL CHECK (total >= 0)
+    );
+    INSERT OR IGNORE INTO maxime_counter VALUES (1, 0);
+    CREATE TRIGGER IF NOT EXISTS count_pinatas_for_maxime AFTER INSERT ON receipts
+    BEGIN
+      UPDATE maxime_counter SET total = total + (
+        SELECT SUM(json_extract(value, '$.quantity')) FROM json_each(NEW.details, '$.items')
+      ) WHERE id = 1;
+    END;
   `);
   db.prepare('DELETE FROM sessions WHERE expires <= ?').run(Date.now());
   return {
     close: () => db.close(),
+    maximeCounter: () => db.prepare('SELECT total FROM maxime_counter WHERE id = 1').get(),
     async authenticate(body, registering) {
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
       const password = body.password;

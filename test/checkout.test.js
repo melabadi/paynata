@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { createMockApi } from '../server/mock-api.js';
 import { openShopStore } from '../server/shop-store.js';
@@ -26,6 +30,54 @@ async function shop(t) {
 }
 
 const order = { items: [{ id: 'star', quantity: 1 }], paymentMethod: 'demo-visa' };
+
+test('Maxime counter counts quantities across customers, not rejected orders or receipt views', async t => {
+  const request = await shop(t);
+  assert.deepEqual(await request('maxime-counter'), { status: 200, data: { total: 0 }, cookie: undefined });
+  const member = await request('account/register', {
+    body: { name: 'Counter Guest', email: 'counter@example.test', password: randomBytes(16).toString('hex') }
+  });
+  const purchases = await Promise.all([
+    request('orders', { body: { ...order, items: [{ id: 'star', quantity: 2 }, { id: 'fiesta', quantity: 3 }] } }),
+    request('orders', { body: order, cookie: member.cookie })
+  ]);
+  assert.ok(purchases.every(purchase => purchase.status === 201));
+  assert.equal((await request('orders', { body: { ...order, paymentMethod: 'invalid' } })).status, 400);
+  assert.equal((await request('orders', { body: { ...order, items: [{ id: 'star', quantity: 0 }] } })).status, 400);
+  for (let i = 0; i < 2; i++) {
+    assert.equal((await request(`orders/${purchases[0].data.number}`, { cookie: purchases[0].cookie })).status, 200);
+  }
+  assert.deepEqual((await request('maxime-counter')).data, { total: 6 });
+  assert.deepEqual((await request('maxime-counter', { cookie: member.cookie })).data, { total: 6 });
+});
+
+test('Maxime counter excludes pre-activation receipts and persists without double-counting after reopening', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'paynata-counter-'));
+  const filename = join(directory, 'shop.sqlite');
+  let store;
+  try {
+    const legacy = new DatabaseSync(filename);
+    legacy.exec('CREATE TABLE receipts (number TEXT PRIMARY KEY, owner TEXT NOT NULL, details TEXT NOT NULL)');
+    legacy.prepare('INSERT INTO receipts VALUES (?, ?, ?)').run('OLD', 'guest:old', JSON.stringify({ items: [{ id: 'star', quantity: 10 }] }));
+    legacy.close();
+    store = openShopStore(filename);
+    assert.equal(store.maximeCounter().total, 0);
+    const receipt = { number: 'NEW', items: [{ id: 'star', quantity: 4 }] };
+    store.saveReceipt('guest:new', receipt);
+    assert.equal(store.maximeCounter().total, 4);
+    assert.throws(() => store.saveReceipt('guest:new', receipt), /UNIQUE/);
+    assert.equal(store.maximeCounter().total, 4);
+    store.close();
+    store = undefined;
+    store = openShopStore(filename);
+    assert.equal(store.maximeCounter().total, 4);
+    store.saveReceipt('guest:new', { ...receipt, number: 'NEXT' });
+    assert.equal(store.maximeCounter().total, 8);
+  } finally {
+    store?.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test('catalog serves twelve distinct, individually addressable piñatas', async t => {
   const request = await shop(t);
