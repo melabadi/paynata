@@ -79,7 +79,10 @@ function App() {
     const requested = new URLSearchParams(location.search).get('category');
     return categories.includes(requested) ? requested : categories[0];
   });
-  const [mode, setMode] = useState(() => new URLSearchParams(location.search).get('view') === 'saved' ? 'saved' : 'all');
+  const [mode, setMode] = useState(() => {
+    const view = new URLSearchParams(location.search).get('view');
+    return view === 'saved' || view === 'best' ? view : 'all';
+  });
   const [panel, setPanel] = useState(() => ['account', 'bag'].includes(new URLSearchParams(location.search).get('panel')) ? new URLSearchParams(location.search).get('panel') : null);
   const [mobileNav, setMobileNav] = useState(false);
   const [bag, setBag] = useStored('pinaya.bag.v1', {}, v => v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(q => Number.isInteger(q) && q >= 1 && q <= 20));
@@ -119,13 +122,25 @@ function App() {
     else url.searchParams.delete('panel');
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
   }
-  function browse(nextMode = 'all') {
+  function selectCategory(nextCategory) {
     const url = new URL(window.location.href);
-    url.search = '';
+    if (nextCategory === categories[0]) url.searchParams.delete('category');
+    else url.searchParams.set('category', nextCategory);
     url.hash = 'shop';
-    window.history.replaceState(null, '', `${url.pathname}${url.hash}`);
+    window.history.replaceState(null, '', url);
+    setCategory(nextCategory);
+  }
+  function browse(nextMode = 'all', section = 'shop') {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('category');
+    url.searchParams.delete('panel');
+    if (nextMode === 'all') url.searchParams.delete('view');
+    else url.searchParams.set('view', nextMode);
+    url.hash = section;
+    window.history.replaceState(null, '', url);
     setMode(nextMode); setCategory(categories[0]); setPanel(null); setMobileNav(false);
-    document.getElementById('shop').scrollIntoView({ block: 'start' });
+    if (section === 'top') window.scrollTo({ top: 0 });
+    else document.getElementById(section).scrollIntoView({ block: 'start' });
   }
   function add(p) {
     if ((bag[p.id] || 0) >= 20) { notify('You can add up to 20 of each piñata.'); return; }
@@ -183,7 +198,7 @@ function App() {
     <a className="skip" href="#shop">Skip to shop</a>
     <div className="announcement"><Icon name="spark" size={13} filled/> Free shipping on orders $60+ <Icon name="spark" size={13} filled/></div>
     <header className="site-header wrap">
-      <a href="#top" aria-label="Paynata home" onClick={() => { setMode('all'); setCategory(categories[0]); setMobileNav(false); window.scrollTo({ top: 0 }); }}><Brand/></a>
+      <a href="#top" aria-label="Paynata home" onClick={event => { event.preventDefault(); browse('all', 'top'); }}><Brand/></a>
       <nav className="desktop-nav" aria-label="Main navigation">{nav}</nav>
       <div className="header-actions">
         <button className="account-button" aria-label="My account" onClick={() => openPanel('account')}><Icon name="person" size={17}/><span>{account ? 'My account' : 'Account'}</span></button>
@@ -208,7 +223,7 @@ function App() {
         <div className="shop-heading"><h2 id="shop-title">{mode === 'saved' ? 'Your favorites' : mode === 'best' ? 'The best sellers' : 'The piñata lineup'}<span className="heading-rays" aria-hidden="true"><i/><i/><i/></span></h2>
           <span className="count" aria-live="polite">{catalogState === 'ready' ? `${visible.length} ${visible.length === 1 ? 'piñata' : 'piñatas'}` : ''}</span>
         </div>
-        <div className="filters" aria-label="Filter by category">{categories.map((c, i) => <button key={c} aria-pressed={category === c} onClick={() => setCategory(c)}><Icon name={['grid','paw','flower','cherry','star'][i]} size={15}/>{c}</button>)}</div>
+        <div className="filters" aria-label="Filter by category">{categories.map((c, i) => <button key={c} aria-pressed={category === c} onClick={() => selectCategory(c)}><Icon name={['grid','paw','flower','cherry','star'][i]} size={15}/>{c}</button>)}</div>
         {catalogState === 'loading' ? <p role="status">Unpacking the party…</p> : catalogState === 'error' ? <div role="alert">The shop couldn’t load. <button className="text-link" onClick={() => setAttempt(attempt + 1)}>Try again</button></div> :
           !visible.length ? <div className="empty"><Icon name={mode === 'saved' ? 'heart' : 'spark'} size={32}/><h3>{mode === 'saved' && !saved.length ? 'Save a little joy' : 'No piñatas here just yet'}</h3><p>{mode === 'saved' && !saved.length ? 'Tap a heart on a piñata to keep it here.' : 'Try another category to find your party favorite.'}</p><button className="secondary" onClick={() => browse()}>Browse all piñatas</button></div> :
           <div className="product-grid">{visible.map(p => <article className="product" key={p.id}>
