@@ -145,6 +145,7 @@ function App() {
     url.search = '';
     url.hash = 'shop';
     window.history.replaceState(null, '', `${url.pathname}${url.hash}`);
+    if (panel) panelOpener.current = document.getElementById('shop-title');
     setMode(nextMode); setCategory(categories[0]); setPanel(null); setMobileNav(false);
     document.getElementById('shop').scrollIntoView({ block: 'start' });
   }
@@ -227,7 +228,7 @@ function App() {
       </section>
       <section id="shop" className="shop" aria-labelledby="shop-title">
         <div className="eyebrow"><span/> THE PARTY SHOP</div>
-        <div className="shop-heading"><h2 id="shop-title">{mode === 'saved' ? 'Your favorites' : mode === 'best' ? 'The best sellers' : 'The piñata lineup'}<span className="heading-rays" aria-hidden="true"><i/><i/><i/></span></h2>
+        <div className="shop-heading"><h2 id="shop-title" tabIndex="-1">{mode === 'saved' ? 'Your favorites' : mode === 'best' ? 'The best sellers' : 'The piñata lineup'}<span className="heading-rays" aria-hidden="true"><i/><i/><i/></span></h2>
           <span className="count" aria-live="polite">{catalogState === 'ready' ? `${visible.length} ${visible.length === 1 ? 'piñata' : 'piñatas'}` : ''}</span>
         </div>
         <div className="filters" aria-label="Filter by category">{categories.map((c, i) => <button key={c} aria-pressed={category === c} onClick={() => setCategory(c)}><Icon name={['grid','paw','flower','cherry','star'][i]} size={15}/>{c}</button>)}</div>
