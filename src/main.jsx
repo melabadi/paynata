@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource/fredoka/latin-500.css';
 import '@fontsource/fredoka/latin-600.css';
@@ -59,7 +59,7 @@ function useStored(key, initial, valid) {
 
 function ShopDialog({ title, drawer, onClose, children }) {
   const ref = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
     document.body.classList.add('dialog-open');
@@ -81,6 +81,11 @@ function App() {
   });
   const [mode, setMode] = useState(() => new URLSearchParams(location.search).get('view') === 'saved' ? 'saved' : 'all');
   const [panel, setPanel] = useState(() => ['account', 'bag'].includes(new URLSearchParams(location.search).get('panel')) ? new URLSearchParams(location.search).get('panel') : null);
+  const previousPanel = useRef(null);
+  const panelOpener = useRef(null);
+  const accountButton = useRef(null);
+  const bagButton = useRef(null);
+  const menuButton = useRef(null);
   const [mobileNav, setMobileNav] = useState(false);
   const [bag, setBag] = useStored('pinaya.bag.v1', {}, v => v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(q => Number.isInteger(q) && q >= 1 && q <= 20));
   const [saved, setSaved] = useStored('pinaya.saved.v1', [], v => Array.isArray(v) && v.every(x => typeof x === 'string'));
@@ -91,6 +96,22 @@ function App() {
   const [paidNumber, setPaidNumber] = useState(null);
   const [ordering, setOrdering] = useState(false);
   const [orderError, setOrderError] = useState('');
+  useLayoutEffect(() => {
+    const previous = previousPanel.current;
+    if (previous && !panel) {
+      const opener = panelOpener.current;
+      if (opener?.isConnected) opener.focus();
+      if (!opener?.isConnected || document.activeElement !== opener) {
+        const fallback = previous === 'account' ? accountButton.current : previous === 'story' ? menuButton.current : bagButton.current;
+        fallback?.focus();
+        if (document.activeElement !== fallback) accountButton.current?.focus();
+      }
+      panelOpener.current = null;
+    } else if (previous === 'checkout' && panel === 'bag') {
+      document.querySelector('dialog [data-checkout-button]')?.focus();
+    }
+    previousPanel.current = panel;
+  }, [panel]);
   useEffect(() => {
     const controller = new AbortController();
     setCatalogState('loading');
@@ -142,7 +163,8 @@ function App() {
   function toggleSaved(p) {
     setSaved(prev => prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id]);
   }
-  function openPanel(name) {
+  function openPanel(name, event) {
+    if (!panel) panelOpener.current = event?.currentTarget || document.activeElement;
     if (name === 'account' || name === 'checkout') profile.reload();
     syncPanelUrl(name);
     setFromCheckout(name === 'account' && panel === 'checkout');
@@ -165,7 +187,7 @@ function App() {
   const nav = <>
     <button className={mode === 'all' ? 'current' : ''} onClick={() => browse()}>Shop all</button>
     <button className={mode === 'best' ? 'current' : ''} onClick={() => browse('best')}>Best sellers</button>
-    <button onClick={() => openPanel('story')}>Our story</button>
+    <button onClick={event => openPanel('story', event)}>Our story</button>
   </>;
   const account = profile.data?.account;
   const productMatch = /^\/products\/([^/]+)\/?$/.exec(window.location.pathname);
@@ -186,10 +208,10 @@ function App() {
       <a href="#top" aria-label="Paynata home" onClick={() => { setMode('all'); setCategory(categories[0]); setMobileNav(false); window.scrollTo({ top: 0 }); }}><Brand/></a>
       <nav className="desktop-nav" aria-label="Main navigation">{nav}</nav>
       <div className="header-actions">
-        <button className="account-button" aria-label="My account" onClick={() => openPanel('account')}><Icon name="person" size={17}/><span>{account ? 'My account' : 'Account'}</span></button>
+        <button ref={accountButton} className="account-button" aria-label="My account" onClick={event => openPanel('account', event)}><Icon name="person" size={17}/><span>{account ? 'My account' : 'Account'}</span></button>
         <button className={`saved-button round ${mode === 'saved' ? 'selected' : ''}`} aria-label={`View saved piñatas (${saved.length})`} onClick={() => browse('saved')}><Icon name="heart"/>{saved.length > 0 && <i/>}</button>
-        <button className="bag-button" onClick={() => openPanel('bag')}><Icon name="bag" size={18}/> Bag <span>{count}</span></button>
-        <button className="menu-button round" aria-expanded={mobileNav} aria-label="Toggle navigation" onClick={() => setMobileNav(!mobileNav)}><Icon name={mobileNav ? 'close' : 'menu'}/></button>
+        <button ref={bagButton} className="bag-button" onClick={event => openPanel('bag', event)}><Icon name="bag" size={18}/> Bag <span>{count}</span></button>
+        <button ref={menuButton} className="menu-button round" aria-expanded={mobileNav} aria-label="Toggle navigation" onClick={() => setMobileNav(!mobileNav)}><Icon name={mobileNav ? 'close' : 'menu'}/></button>
       </div>
       {mobileNav && <nav className="mobile-nav" aria-label="Mobile navigation">{nav}</nav>}
     </header>
@@ -221,7 +243,7 @@ function App() {
           </article>)}</div>}
       </section>
     </main>
-    <footer className="wrap"><Brand/><span>Handmade for happy hangs.</span><button className="text-link" onClick={() => openPanel('story')}>Our story</button></footer>
+    <footer className="wrap"><Brand/><span>Handmade for happy hangs.</span><button className="text-link" onClick={event => openPanel('story', event)}>Our story</button></footer>
     <div role="status" className={`toast ${toast ? 'show' : ''}`}>{toast && <><Icon name="check" size={16}/>{toast}</>}</div>
     {panel && <ShopDialog key={panel} drawer={panel === 'bag' || panel === 'checkout'} onClose={closePanel} title={details?.name || ({ story: 'Our little party studio', bag: 'Your bag', checkout: 'Checkout', account: 'My account' })[panel]}>
       {panel === 'account' && <AccountPanel profile={profile} fromCheckout={fromCheckout} onReturn={() => openPanel('checkout')} onAuthenticated={updated => {
@@ -237,7 +259,7 @@ function App() {
           <><span className="eyebrow">GUEST CHECKOUT</span><span><button className="text-link" onClick={() => openPanel('account')}>Sign in or create an account</button> to keep your receipts, or continue below.</span></>}</div>}
         <div className="bag-lines">{lines.map(p => <div className="bag-line" key={p.id}><div className="mini-art" style={{ backgroundColor: p.color }}><ProductArt id={p.id}/></div><div className="line-content"><h3>{p.name}</h3>{panel === 'bag' ? <div className="quantity"><button aria-label={`Decrease ${p.name} quantity`} onClick={() => changeQuantity(p.id, -1)}><Icon name="minus" size={13}/></button><span>{bag[p.id]}</span><button aria-label={`Increase ${p.name} quantity`} disabled={bag[p.id] >= 20} onClick={() => changeQuantity(p.id, 1)}><Icon name="plus" size={13}/></button></div> : <small>Qty: {bag[p.id]}</small>}</div><b>{money(p.price * bag[p.id])}</b></div>)}</div>
         <OrderTotals subtotal={subtotal} shipping={shipping} total={subtotal + shipping}/>
-        {panel === 'bag' ? <button className="primary block" onClick={() => openPanel('checkout')}>Checkout<Icon name="arrow"/></button> :
+        {panel === 'bag' ? <button className="primary block" data-checkout-button onClick={() => openPanel('checkout')}>Checkout<Icon name="arrow"/></button> :
           profile.data && <PaymentForm name={account?.name} total={subtotal + shipping} busy={ordering} onPay={checkout} error={orderError}/>}
         {panel === 'checkout' && <button className="text-link back" disabled={ordering} onClick={() => openPanel('bag')}>Back to bag</button>}
       </>)}
