@@ -182,7 +182,7 @@ function App() {
   return <>
     <a className="skip" href="#shop">Skip to shop</a>
     <div className="announcement"><Icon name="spark" size={13} filled/> Free shipping on orders $60+ <Icon name="spark" size={13} filled/></div>
-    <header className="site-header wrap">
+    <header className="site-header home-header wrap">
       <a href="#top" aria-label="Paynata home" onClick={() => { setMode('all'); setCategory(categories[0]); setMobileNav(false); window.scrollTo({ top: 0 }); }}><Brand/></a>
       <nav className="desktop-nav" aria-label="Main navigation">{nav}</nav>
       <div className="header-actions">

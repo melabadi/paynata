@@ -296,6 +296,10 @@ dialog h3, .empty h3 { font-size: 23px; font-weight: 500; margin-bottom: 7px; }
   .filters button svg { width: 13px; }
   .shop { padding: 26px 0 38px; }
   .header-actions .round { width: 32px; }
+  .home-header { height: auto; min-height: 65px; flex-wrap: wrap; gap: 0 8px; padding-block: 8px; }
+  .home-header .header-actions { margin-left: auto; }
+  .home-header .header-actions .round, .home-header .account-button { width: 36px; }
+  .home-header .mobile-nav { top: 100%; }
   .product-info { align-items: flex-end; }
   .product h3 { font-size: 17px; }
   footer > span:not(.brand) { max-width: 110px; }
